@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DémocratieLab — Tableau de bord</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-abyss: #04060e;
+  --bg-deep: #080c1a;
+  --bg-panel: #0c1228;
+  --bg-card: #101830;
+  --bg-hover: #141e3a;
+  --border-dim: rgba(56,189,248,0.08);
+  --border-glow: rgba(56,189,248,0.2);
+  --cyan: #38bdf8;
+  --cyan-bright: #7dd3fc;
+  --cyan-dim: rgba(56,189,248,0.15);
+  --gold: #fbbf24;
+  --gold-dim: rgba(251,191,36,0.12);
+  --silver: #94a3b8;
+  --bronze: #fb923c;
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.1);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --text-white: #f0f6ff;
+  --text-light: #cbd5e8;
+  --text-muted: #5a6b8a;
+  --text-dim: #3a4a6a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg-abyss);
+  color: var(--text-light);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== ANIMATED BACKGROUND ===== */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(56,189,248,0.04) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 80%, rgba(167,139,250,0.03) 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 50%, rgba(56,189,248,0.015) 0%, transparent 60%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Animated grid overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  z-index: 0;
+  pointer-events: none;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+
+@keyframes gridPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ===== SCANLINE EFFECT ===== */
+.scanline {
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 3px,
+    rgba(56,189,248,0.008) 3px,
+    rgba(56,189,248,0.008) 4px
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ===== HEADER ===== */
+.header {
+  position: relative; z-index: 10;
+  padding: 1.8rem 2.5rem 1.2rem;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  border-bottom: 1px solid var(--border-dim);
+  background: linear-gradient(180deg, rgba(8,12,26,0.95) 0%, rgba(4,6,14,0.8) 100%);
+}
+
+.header-left {
+  display: flex; align-items: center; gap: 1.2rem;
+}
+
+.logo-hex {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  animation: hexRotate 20s linear infinite;
+}
+
+@keyframes hexRotate {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.header-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--cyan-bright), var(--cyan), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+
+.header-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.header-right {
+  display: flex; align-items: center; gap: 1.5rem;
+}
+
+.live-badge {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  background: var(--green-dim);
+  border: 1px solid rgba(52,211,153,0.2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.live-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--green); }
+  50% { opacity: 0.3; box-shadow: none; }
+}
+
+.refresh-info {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-align: right;
+}
+
+.student-count {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--cyan);
+  line-height: 1;
+}
+.student-count-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  position: relative; z-index: 10;
+  display: flex; gap: 1px;
+  padding: 0 2.5rem;
+  margin: 1.5rem 0;
+}
+
+.stat-card {
+  flex: 1;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  padding: 1rem 1.2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.stat-card:first-child { border-radius: 12px 0 0 12px; }
+.stat-card:last-child { border-radius: 0 12px 12px 0; }
+.stat-card:hover { border-color: var(--border-glow); background: var(--bg-card); }
+
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card:nth-child(1)::before { background: var(--cyan); }
+.stat-card:nth-child(2)::before { background: var(--gold); }
+.stat-card:nth-child(3)::before { background: var(--green); }
+.stat-card:nth-child(4)::before { background: var(--purple); }
+.stat-card:nth-child(5)::before { background: var(--bronze); }
+
+.stat-value {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-white);
+  line-height: 1.2;
+}
+.stat-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* ===== MAIN GRID ===== */
+.main-grid {
+  position: relative; z-index: 10;
+  padding: 0 2.5rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+/* ===== LEADERBOARD TABLE ===== */
+.board-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.board-header {
+  padding: 1.2rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border-dim);
+  background: rgba(56,189,248,0.02);
+}
+
+.board-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.board-title-icon {
+  width: 28px; height: 28px;
+  background: var(--cyan-dim);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+}
+
+/* Table */
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lb-table thead th {
+  padding: 10px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  text-align: center;
+  border-bottom: 1px solid var(--border-dim);
+  white-space: nowrap;
+  position: sticky; top: 0;
+  background: var(--bg-panel);
+  z-index: 2;
+}
+
+.lb-table thead th:first-child,
+.lb-table thead th:nth-child(2) { text-align: left; }
+
+.lb-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+  transition: all 0.2s ease;
+  animation: rowSlideIn 0.4s ease both;
+}
+
+@keyframes rowSlideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.lb-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.lb-table tbody td {
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Rank */
+.rank-cell {
+  text-align: center !important;
+  width: 50px;
+}
+
+.rank-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.rank-1 {
+  background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(251,191,36,0.08));
+  color: var(--gold);
+  border: 1px solid rgba(251,191,36,0.3);
+  box-shadow: 0 0 12px rgba(251,191,36,0.15);
+}
+.rank-2 {
+  background: linear-gradient(135deg, rgba(148,163,184,0.15), rgba(148,163,184,0.05));
+  color: var(--silver);
+  border: 1px solid rgba(148,163,184,0.2);
+}
+.rank-3 {
+  background: linear-gradient(135deg, rgba(251,146,60,0.15), rgba(251,146,60,0.05));
+  color: var(--bronze);
+  border: 1px solid rgba(251,146,60,0.2);
+}
+.rank-other {
+  background: rgba(255,255,255,0.03);
+  color: var(--text-muted);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Name cell */
+.name-cell {
+  text-align: left !important;
+  font-weight: 700;
+  color: var(--text-white);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.rank-1-row .name-cell { color: var(--gold); }
+.rank-2-row .name-cell { color: var(--silver); }
+.rank-3-row .name-cell { color: var(--bronze); }
+
+/* Module cells */
+.module-cell {
+  position: relative;
+}
+
+.module-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: block;
+}
+
+.module-pct {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 1px;
+}
+
+.module-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+
+.pct-excellent { color: var(--green); }
+.pct-good { color: var(--cyan); }
+.pct-average { color: var(--gold); }
+.pct-low { color: var(--red); }
+
+.bar-excellent { background: var(--green); }
+.bar-good { background: var(--cyan); }
+.bar-average { background: var(--gold); }
+.bar-low { background: var(--red); }
+
+/* Total cell */
+.total-cell {
+  background: rgba(56,189,248,0.04);
+}
+
+.total-score {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cyan-bright);
+}
+
+.total-pct {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.time-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Module not done */
+.module-pending {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+
+/* ===== MODULE COLUMN HEADERS ===== */
+.mod-header {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.mod-header-icon {
+  font-size: 0.8rem;
+}
+.mod-header-name {
+  font-size: 0.58rem;
+  line-height: 1.2;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.empty-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+.empty-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.empty-text {
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ===== LOADING ===== */
+.loading-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.loading-spinner {
+  width: 48px; height: 48px;
+  border: 3px solid var(--border-dim);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  animation: loadBlink 1.5s ease-in-out infinite;
+}
+
+@keyframes loadBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ===== PODIUM ===== */
+.podium-section {
+  display: flex; justify-content: center; align-items: flex-end; gap: 1rem;
+  padding: 1.5rem 2.5rem 0;
+  position: relative; z-index: 10;
+}
+
+.podium-card {
+  text-align: center;
+  border-radius: 14px;
+  padding: 1.2rem 1.5rem;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-panel);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  min-width: 160px;
+  animation: podiumRise 0.8s ease both;
+}
+
+.podium-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-glow);
+}
+
+@keyframes podiumRise {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.podium-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.podium-1 { animation-delay: 0.2s; order: 2; }
+.podium-1::before { background: linear-gradient(90deg, var(--gold), #fde68a); }
+.podium-1 { border-color: rgba(251,191,36,0.15); }
+
+.podium-2 { animation-delay: 0.4s; order: 1; }
+.podium-2::before { background: linear-gradient(90deg, var(--silver), #e2e8f0); }
+
+.podium-3 { animation-delay: 0.6s; order: 3; }
+.podium-3::before { background: linear-gradient(90deg, var(--bronze), #fed7aa); }
+
+.podium-medal {
+  font-size: 2rem;
+  margin-bottom: 0.4rem;
+}
+
+.podium-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.podium-1 .podium-name { color: var(--gold); }
+.podium-2 .podium-name { color: var(--silver); }
+.podium-3 .podium-name { color: var(--bronze); }
+
+.podium-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.podium-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+  .stats-bar { flex-wrap: wrap; }
+  .stat-card { border-radius: 8px !important; }
+  .header { flex-direction: column; align-items: flex-start; gap: 1rem; padding: 1.2rem 1.5rem; }
+  .header-right { width: 100%; justify-content: flex-start; }
+  .main-grid, .stats-bar, .podium-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+@media (max-width: 768px) {
+  .lb-table { font-size: 0.75rem; }
+  .lb-table thead th, .lb-table tbody td { padding: 8px 6px; }
+  .podium-section { flex-direction: column; align-items: center; }
+  .podium-card { order: unset !important; width: 100%; max-width: 300px; }
+  .stat-card { min-width: calc(50% - 1px); }
+}
+
+/* ===== ERROR STATE ===== */
+.error-state {
+  text-align: center; padding: 3rem 2rem;
+}
+.error-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.error-text { color: var(--red); font-size: 0.9rem; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+.retry-btn {
+  margin-top: 1rem;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1px solid var(--border-glow);
+  background: var(--cyan-dim);
+  color: var(--cyan);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.retry-btn:hover { background: rgba(56,189,248,0.25); }
+
+/* ===== PROGRESS RING ===== */
+.progress-ring {
+  display: inline-block;
+  width: 36px; height: 36px;
+  position: relative;
+}
+.progress-ring svg {
+  transform: rotate(-90deg);
+}
+.progress-ring-bg { stroke: rgba(255,255,255,0.05); }
+.progress-ring-fill { transition: stroke-dashoffset 1s ease; }
+.progress-ring-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-hex">🏛️</div>
+    <div>
+      <div class="header-title">DémocratieLab</div>
+      <div class="header-subtitle">Tableau de bord — Suivi en temps réel</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      LIVE
+    </div>
+    <div style="text-align:center;">
+      <div class="student-count" id="studentCount">—</div>
+      <div class="student-count-label">Élèves</div>
+    </div>
+    <div class="refresh-info">
+      <div id="lastRefresh">—</div>
+      <div style="margin-top:2px;">↻ Auto 20s</div>
+    </div>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card">
+    <div class="stat-value" id="statAvgScore">—</div>
+    <div class="stat-label">Score moyen</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="statBestScore">—</div>
+    <div class="stat-label">Meilleur score</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="statAvgPct">—</div>
+    <div class="stat-label">% moyen</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="statCompleted">—</div>
+    <div class="stat-label">Terminé</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="statAvgTime">—</div>
+    <div class="stat-label">Temps moyen</div>
+  </div>
+</div>
+
+<!-- PODIUM -->
+<div class="podium-section" id="podiumSection" style="display:none;"></div>
+
+<!-- MAIN CONTENT -->
+<div class="main-grid">
+  <div class="board-panel">
+    <div class="board-header">
+      <div class="board-title">
+        <span class="board-title-icon">🏆</span>
+        Classement général
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--text-dim);">
+        Trié par points — Départagé par temps
+      </div>
+    </div>
+    <div id="leaderboardContent">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Chargement des données…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONFIGURATION =====
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyMYgn01zCDI6L8dNbUhxVF3bgH8s2p-8M5msHSVxziwY7hH8NZKdZ6OrrGK2TyBZ3L_g/exec';
+const REFRESH_INTERVAL = 20000; // 20 secondes
+
+// Module definitions
+const MODULES = [
+  { key: 'mod1', match: 'Module 1', name: 'Démocratie', icon: '🏛️', color: '#3b82f6', maxPts: 40 },
+  { key: 'mod2', match: 'Module 2', name: 'Dictature', icon: '⛓️', color: '#f87171', maxPts: 50 },
+  { key: 'mod3', match: 'Module 3', name: 'Idéologies', icon: '💡', color: '#fbbf24', maxPts: 50 },
+  { key: 'mod4', match: 'Module 4', name: 'Propagande', icon: '🔍', color: '#a78bfa', maxPts: 90 },
+  { key: 'mod5', match: 'Module 5', name: 'Simulation', icon: '🗳️', color: '#34d399', maxPts: 30 },
+  { key: 'mod6', match: 'Module 6', name: 'Bilan', icon: '🏆', color: '#38bdf8', maxPts: 50 }
+];
+
+// ===== DATA FETCHING =====
+async function fetchData() {
+  try {
+    const resp = await fetch(SHEETS_URL + '?action=read');
+    const json = await resp.json();
+    if (json.status === 'success') {
+      processData(json.data);
+    } else {
+      showError('Erreur serveur: ' + (json.message || 'inconnue'));
+    }
+  } catch (err) {
+    showError('Impossible de se connecter au Google Sheet. Vérifiez que le script est bien déployé en "Nouvelle version".');
+    console.error(err);
+  }
+  document.getElementById('lastRefresh').textContent = new Date().toLocaleTimeString('fr-BE');
+}
+
+function showError(msg) {
+  document.getElementById('leaderboardContent').innerHTML = `
+    <div class="error-state">
+      <div class="error-icon">⚠️</div>
+      <div class="error-text">${msg}</div>
+      <button class="retry-btn" onclick="fetchData()">Réessayer</button>
+    </div>
+  `;
+}
+
+// ===== DATA PROCESSING =====
+function processData(rows) {
+  if (!rows || rows.length === 0) {
+    showEmpty();
+    return;
+  }
+
+  // Group by student
+  const students = {};
+  
+  rows.forEach(row => {
+    const name = (row.prenom || '').trim();
+    if (!name || name === 'Inconnu') return;
+    
+    if (!students[name]) {
+      students[name] = { name, modules: {}, final: null };
+    }
+    
+    const niveau = row.niveau || '';
+    
+    // Check if it's a final result
+    if (niveau.indexOf('FINAL') !== -1) {
+      students[name].final = {
+        points: row.points,
+        pourcentage: row.pourcentage,
+        temps: row.temps
+      };
+    } else {
+      // It's a module result
+      MODULES.forEach(mod => {
+        if (niveau.indexOf(mod.match) !== -1) {
+          students[name].modules[mod.key] = {
+            points: row.points,
+            pourcentage: row.pourcentage,
+            temps: row.temps
+          };
+        }
+      });
+    }
+  });
+
+  // Build ranking array
+  const ranking = Object.values(students).map(s => {
+    // Calculate totals from modules
+    let totalPts = 0;
+    let totalMax = 0;
+    let totalTimeSec = 0;
+    let modulesCompleted = 0;
+    
+    MODULES.forEach(mod => {
+      if (s.modules[mod.key]) {
+        modulesCompleted++;
+        const pts = parsePoints(s.modules[mod.key].points);
+        totalPts += pts.earned;
+        totalMax += pts.max;
+        totalTimeSec += parseTimeSec(s.modules[mod.key].temps);
+      }
+    });
+    
+    // Use final result if available (more accurate)
+    if (s.final) {
+      const finalPts = parsePoints(s.final.points);
+      totalPts = finalPts.earned;
+      totalMax = finalPts.max;
+      totalTimeSec = parseTimeSec(s.final.temps);
+    }
+    
+    const pct = totalMax > 0 ? Math.round((totalPts / totalMax) * 100) : 0;
+    
+    return {
+      name: s.name,
+      modules: s.modules,
+      final: s.final,
+      totalPts,
+      totalMax,
+      totalTimeSec,
+      pct,
+      modulesCompleted,
+      isComplete: s.final !== null
+    };
+  });
+  
+  // Sort: by total points DESC, then by time ASC
+  ranking.sort((a, b) => {
+    if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+    return a.totalTimeSec - b.totalTimeSec;
+  });
+  
+  renderAll(ranking);
+}
+
+function parsePoints(str) {
+  // "40 / 50" → { earned: 40, max: 50 }
+  if (!str) return { earned: 0, max: 0 };
+  const parts = String(str).split('/');
+  return {
+    earned: parseInt(parts[0]) || 0,
+    max: parts[1] ? parseInt(parts[1]) : 0
+  };
+}
+
+function parseTimeSec(str) {
+  if (!str) return 0;
+  str = String(str).trim();
+  // "5min 30s" or "45s"
+  let total = 0;
+  const minMatch = str.match(/(\d+)\s*min/);
+  const secMatch = str.match(/(\d+)\s*s/);
+  if (minMatch) total += parseInt(minMatch[1]) * 60;
+  if (secMatch) total += parseInt(secMatch[1]);
+  return total;
+}
+
+function formatTimeSec(sec) {
+  if (!sec) return '—';
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m === 0) return s + 's';
+  return m + 'min ' + String(s).padStart(2, '0') + 's';
+}
+
+function pctClass(pct) {
+  if (pct >= 80) return 'excellent';
+  if (pct >= 60) return 'good';
+  if (pct >= 40) return 'average';
+  return 'low';
+}
+
+// ===== RENDERING =====
+function renderAll(ranking) {
+  // Stats
+  renderStats(ranking);
+  // Podium
+  renderPodium(ranking);
+  // Table
+  renderTable(ranking);
+}
+
+function renderStats(ranking) {
+  const n = ranking.length;
+  document.getElementById('studentCount').textContent = n;
+  
+  if (n === 0) {
+    ['statAvgScore','statBestScore','statAvgPct','statCompleted','statAvgTime'].forEach(id => {
+      document.getElementById(id).textContent = '—';
+    });
+    return;
+  }
+  
+  const avgScore = Math.round(ranking.reduce((s, r) => s + r.totalPts, 0) / n);
+  const bestScore = ranking[0] ? ranking[0].totalPts : 0;
+  const avgPct = Math.round(ranking.reduce((s, r) => s + r.pct, 0) / n);
+  const completed = ranking.filter(r => r.isComplete).length;
+  const timers = ranking.filter(r => r.totalTimeSec > 0);
+  const avgTime = timers.length > 0 ? Math.round(timers.reduce((s, r) => s + r.totalTimeSec, 0) / timers.length) : 0;
+  
+  document.getElementById('statAvgScore').textContent = avgScore + ' pts';
+  document.getElementById('statBestScore').textContent = bestScore + ' pts';
+  document.getElementById('statAvgPct').textContent = avgPct + '%';
+  document.getElementById('statCompleted').textContent = completed + ' / ' + n;
+  document.getElementById('statAvgTime').textContent = formatTimeSec(avgTime);
+}
+
+function renderPodium(ranking) {
+  const section = document.getElementById('podiumSection');
+  
+  if (ranking.length < 2) {
+    section.style.display = 'none';
+    return;
+  }
+  
+  section.style.display = 'flex';
+  
+  const top3 = ranking.slice(0, 3);
+  const medals = ['🥇', '🥈', '🥉'];
+  const classes = ['podium-1', 'podium-2', 'podium-3'];
+  
+  section.innerHTML = top3.map((s, i) => `
+    <div class="podium-card ${classes[i]}">
+      <div class="podium-medal">${medals[i]}</div>
+      <div class="podium-name">${escapeHtml(s.name)}</div>
+      <div class="podium-score">${s.totalPts} pts — ${s.pct}%</div>
+      <div class="podium-time">⏱ ${formatTimeSec(s.totalTimeSec)}</div>
+    </div>
+  `).join('');
+}
+
+function renderTable(ranking) {
+  const container = document.getElementById('leaderboardContent');
+  
+  if (ranking.length === 0) {
+    showEmpty();
+    return;
+  }
+  
+  let html = '<div style="overflow-x:auto;">';
+  html += '<table class="lb-table">';
+  
+  // Header
+  html += '<thead><tr>';
+  html += '<th style="width:50px;">#</th>';
+  html += '<th style="text-align:left;">Élève</th>';
+  
+  MODULES.forEach(mod => {
+    html += `<th><div class="mod-header"><span class="mod-header-icon">${mod.icon}</span><span class="mod-header-name">${mod.name}</span></div></th>`;
+  });
+  
+  html += '<th style="background:rgba(56,189,248,0.04);">Total</th>';
+  html += '<th>Temps</th>';
+  html += '<th>Statut</th>';
+  html += '</tr></thead>';
+  
+  // Body
+  html += '<tbody>';
+  
+  ranking.forEach((student, index) => {
+    const rank = index + 1;
+    const rankClass = rank <= 3 ? `rank-${rank}-row` : '';
+    
+    html += `<tr class="${rankClass}" style="animation-delay:${index * 0.04}s;">`;
+    
+    // Rank
+    const badgeClass = rank <= 3 ? `rank-${rank}` : 'rank-other';
+    const rankLabel = rank <= 3 ? ['🥇','🥈','🥉'][rank-1] : rank;
+    html += `<td class="rank-cell"><span class="rank-badge ${badgeClass}">${rankLabel}</span></td>`;
+    
+    // Name
+    html += `<td class="name-cell">${escapeHtml(student.name)}</td>`;
+    
+    // Modules
+    MODULES.forEach(mod => {
+      const data = student.modules[mod.key];
+      if (data) {
+        const pts = parsePoints(data.points);
+        const pctVal = mod.maxPts > 0 ? Math.round((pts.earned / mod.maxPts) * 100) : 0;
+        const cls = pctClass(pctVal);
+        
+        html += `<td class="module-cell">
+          <span class="module-score pct-${cls}">${pts.earned}<span style="color:var(--text-dim);font-size:0.65rem;">/${mod.maxPts}</span></span>
+          <span class="module-pct">${pctVal}%</span>
+          <div class="module-bar"><div class="module-bar-fill bar-${cls}" style="width:${pctVal}%;"></div></div>
+        </td>`;
+      } else {
+        html += '<td class="module-cell"><span class="module-pending">—</span></td>';
+      }
+    });
+    
+    // Total
+    const totalCls = pctClass(student.pct);
+    html += `<td class="total-cell">
+      <span class="total-score">${student.totalPts}</span>
+      <span class="total-pct pct-${totalCls}" style="display:block;font-size:0.72rem;">${student.pct}%</span>
+    </td>`;
+    
+    // Time
+    html += `<td class="time-cell">${formatTimeSec(student.totalTimeSec)}</td>`;
+    
+    // Status
+    if (student.isComplete) {
+      html += '<td><span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;background:var(--green-dim);color:var(--green);font-size:0.72rem;font-weight:700;">✓ Terminé</span></td>';
+    } else {
+      const progress = Math.round((student.modulesCompleted / MODULES.length) * 100);
+      html += `<td>${renderProgressRing(progress)}</td>`;
+    }
+    
+    html += '</tr>';
+  });
+  
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+function renderProgressRing(pct) {
+  const r = 14;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  const cls = pctClass(pct);
+  const colors = { excellent: '#34d399', good: '#38bdf8', average: '#fbbf24', low: '#5a6b8a' };
+  const c = colors[cls];
+  
+  return `<div class="progress-ring">
+    <svg width="36" height="36" viewBox="0 0 36 36">
+      <circle class="progress-ring-bg" cx="18" cy="18" r="${r}" fill="none" stroke-width="3"/>
+      <circle class="progress-ring-fill" cx="18" cy="18" r="${r}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+    </svg>
+    <span class="progress-ring-text" style="color:${c};">${pct}%</span>
+  </div>`;
+}
+
+function showEmpty() {
+  document.getElementById('leaderboardContent').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">🏛️</div>
+      <div class="empty-title">En attente des élèves</div>
+      <div class="empty-text">Les résultats apparaîtront ici automatiquement dès que les élèves commenceront les activités. L'écran se rafraîchit toutes les 20 secondes.</div>
+    </div>
+  `;
+  document.getElementById('podiumSection').style.display = 'none';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== INIT =====
+fetchData();
+setInterval(fetchData, REFRESH_INTERVAL);
+</script>
+</body>
+</html>
